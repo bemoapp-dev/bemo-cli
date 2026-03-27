@@ -1,0 +1,57 @@
+name: Release CLI
+
+on:
+  push:
+    tags:
+      - 'v*'
+  # Triggered when the SDK is updated (via repository dispatch from bemo-node CI)
+  repository_dispatch:
+    types: [sdk-updated]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Generate oclif manifest
+        run: npx oclif manifest
+
+      # Pack tarballs for auto-update (S3/GitHub Releases)
+      - name: Pack tarballs
+        run: npx oclif pack tarballs
+
+      - name: Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # Upload tarballs to GitHub Release for oclif auto-update
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: dist/*
+          generate_release_notes: true
+
+  # Notify that CLI was updated (can trigger docs rebuild, etc.)
+  notify:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify downstream
+        run: echo "CLI released successfully"

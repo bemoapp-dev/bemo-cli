@@ -1,0 +1,83 @@
+{
+  "name": "@bemoapp-dev/cli",
+  "version": "0.1.0",
+  "description": "Bemo CLI - Social media scheduling from the command line",
+  "author": "Bemo",
+  "license": "MIT",
+  "bin": {
+    "bemo": "./bin/run.js"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "/bin",
+    "/dist",
+    "/oclif.manifest.json"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "dev": "tsc -b --watch",
+    "postpack": "rm -f oclif.manifest.json",
+    "prepack": "oclif manifest",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@oclif/core": "^4",
+    "@oclif/plugin-autocomplete": "^3",
+    "@oclif/plugin-help": "^6",
+    "@oclif/plugin-update": "^4",
+    "bemo-sdk": "github:bemoapp-dev/bemo-node",
+    "chalk": "^5",
+    "conf": "^13"
+  },
+  "devDependencies": {
+    "@oclif/test": "^4",
+    "oclif": "^4",
+    "typescript": "^5",
+    "vitest": "^3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "oclif": {
+    "bin": "bemo",
+    "dirname": "bemo",
+    "commands": {
+      "strategy": "pattern",
+      "target": "./dist/commands"
+    },
+    "plugins": [
+      "@oclif/plugin-help",
+      "@oclif/plugin-autocomplete",
+      "@oclif/plugin-update"
+    ],
+    "topicSeparator": " ",
+    "topics": {
+      "posts": {
+        "description": "Manage posts"
+      },
+      "accounts": {
+        "description": "Manage connected accounts"
+      },
+      "social-accounts": {
+        "description": "Manage social accounts"
+      },
+      "api-keys": {
+        "description": "Manage API keys"
+      },
+      "webhooks": {
+        "description": "Manage webhooks"
+      }
+    },
+    "update": {
+      "s3": {
+        "bucket": "bemo-cli-releases"
+      },
+      "node": {
+        "version": "20.11.0"
+      }
+    }
+  }
+}

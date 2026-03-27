@@ -1,0 +1,52 @@
+# Automatically bumps the SDK dependency when bemo-node releases a new version.
+# Triggered by repository_dispatch from bemo-node's CI.
+name: Sync SDK
+
+on:
+  repository_dispatch:
+    types: [sdk-updated]
+  # Also run weekly to catch any missed updates
+  schedule:
+    - cron: '0 9 * * 1'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Update SDK dependency
+        run: |
+          npm install bemo-sdk@github:bemoapp-dev/bemo-node --save
+          echo "SDK updated"
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet package.json package-lock.json; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create PR
+        if: steps.changes.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore: update bemo-sdk'
+          title: 'chore: update bemo-sdk to latest'
+          body: |
+            Automated SDK dependency update.
+
+            Triggered by: ${{ github.event_name }}
+          branch: chore/update-sdk
+          delete-branch: true
